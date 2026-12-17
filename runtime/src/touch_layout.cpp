@@ -191,10 +191,10 @@ bool touch_mirrored() {
     return on;
 }
 
-// NX_TOUCH_OPACITY (10..100, default 85): the drawn buttons' brightness relative to the original look.
+// NX_TOUCH_OPACITY (0..100, default 85): the drawn buttons' brightness relative to the original look.
 float touch_opacity_scale() {
     // Read on demand so opacity changes from the Quick Menu take effect immediately.
-    return float(std::clamp(env_int("NX_TOUCH_OPACITY", 85), 10, 100)) / 85.0f;
+    return float(std::clamp(env_int("NX_TOUCH_OPACITY", 85), 0, 100)) / 85.0f;
 }
 
 const TouchButton* touch_buttons(size_t& count) {

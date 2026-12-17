@@ -31,6 +31,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -79,6 +80,7 @@ import java.util.Map;
  */
 public class Launcher extends Activity implements InputManager.InputDeviceListener {
     static final String DATA = "Persona 3 Portable";
+    static final int OPACITY_DEFAULT = 85;
 
     static final class Option {
         final String key, es, en;
@@ -86,6 +88,7 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         int pick;
         final int def;  // the choice the launcher starts with (Reset settings goes back to it)
         final List<TextView> pills = new ArrayList<>();  // the choices on screen (build())
+        SeekBar slider;
 
         Option(String key, String es, String en, String[] values, String[] labelsEs, String[] labelsEn, int pick) {
             this.key = key;
@@ -321,9 +324,9 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         options.add(new Option("NX_TOUCH_SIZE", "Tamaño de los botones", "Button size",
                 new String[] {"80", "100", "125"}, new String[] {"Pequeño", "Normal", "Grande"},
                 new String[] {"Small", "Normal", "Large"}, 1));
+        String[] percents = listOpacityPercents();
         options.add(new Option("NX_TOUCH_OPACITY", "Opacidad de los botones", "Button opacity",
-                new String[] {"50", "85", "100"}, new String[] {"Baja", "Normal", "Alta"},
-                new String[] {"Low", "Normal", "High"}, 1));
+                percents, percents, percents, OPACITY_DEFAULT));
         options.add(new Option("NX_TOUCH_STYLE", "Aspecto de los botones en pantalla", "On-screen button style", new String[] {"switch", "xbox"},
                 new String[] {"Nintendo Switch", "Xbox"}, new String[] {"Nintendo Switch", "Xbox"}, 0));
         options.add(new Option("NX_PAD_STYLE", "Disposición del mando físico", "Physical controller layout", new String[] {"switch", "xbox", "ps2"},
@@ -635,6 +638,16 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         block.setOrientation(LinearLayout.VERTICAL);
         block.setPadding(0, dp(6), 0, dp(8));
         block.addView(Ui.label(this, t(o.es, o.en)));
+        if ("NX_TOUCH_OPACITY".equals(o.key)) {
+            o.slider = Ui.addPercentSlider(block, o.pick, new Ui.PercentListener() {
+                @Override
+                public void onPercentChange(int percent, boolean dragging) {
+                    o.pick = percent;
+                    if (!dragging) save();
+                }
+            });
+            return block;
+        }
         final TextView styleHint;
         if ("NX_TOUCH_STYLE".equals(o.key) || "NX_PAD_STYLE".equals(o.key)) {
             styleHint = Ui.hint(this, "NX_PAD_STYLE".equals(o.key) ? padStyleHintText(o.pick) : styleHintText(o.pick));
@@ -671,6 +684,12 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         segLp.topMargin = dp(8);
         block.addView(seg, segLp);
         return block;
+    }
+
+    static String[] listOpacityPercents() {
+        String[] percents = new String[101];
+        for (int k = 0; k < percents.length; k++) percents[k] = String.valueOf(k);
+        return percents;
     }
 
     void refresh() {
@@ -762,8 +781,10 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
 
     // Marks the chosen choice of every option (the View argument is a leftover of the old cycling buttons).
     void updateButtons(View unused) {
-        for (Option o : options)
+        for (Option o : options) {
             for (int k = 0; k < o.pills.size(); k++) Ui.setSelected(this, o.pills.get(k), k == o.pick);
+            if (o.slider != null) o.slider.setProgress(o.pick);
+        }
     }
 
     // Back to the launcher's own choices for every option on screen. Saves, the controller mapping and where the buttons
