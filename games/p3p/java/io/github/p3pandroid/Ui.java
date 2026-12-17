@@ -113,10 +113,12 @@ final class Ui {
         void onPercentChange(int percent, boolean dragging);
     }
 
-    static SeekBar addPercentSlider(LinearLayout parent, int percent, final PercentListener listener) {
+    static SeekBar addPercentSlider(LinearLayout parent, int min, int max, int percent,
+            final PercentListener listener) {
         Context c = parent.getContext();
         SeekBar bar = new SeekBar(c);
-        bar.setMax(100);
+        bar.setMin(min);
+        bar.setMax(max);
         bar.setProgress(percent);
         bar.setMinimumHeight(dp(c, 44));
         bar.setProgressTintList(ColorStateList.valueOf(ACCENT));

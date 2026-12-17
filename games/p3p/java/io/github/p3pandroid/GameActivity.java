@@ -146,7 +146,7 @@ public class GameActivity extends NativeActivity {
 
         LinearLayout opacity = menuRow(Lang.t("Opacidad de los controles", "Control opacity"), Lang.t("El cambio se aplica inmediatamente.", "Change applies immediately."));
         panel.addView(opacity);
-        Ui.addPercentSlider(panel, readOpacity(), new Ui.PercentListener() {
+        Ui.addPercentSlider(panel, 0, 100, readOpacity(), new Ui.PercentListener() {
             @Override public void onPercentChange(int percent, boolean dragging) {
                 String chosen = String.valueOf(percent);
                 if (dragging) setRuntimeSwitch("NX_TOUCH_OPACITY", chosen);

@@ -63,7 +63,8 @@ import java.util.Map;
  *   FPS counter off (default) or on (NX_SHOW_FPS)
  *   audio       low latency (NX_AUDIO_MODE=lowlatency, default) or the normal path ("none"): headphones often only
  *               get the normal one, and the runtime reopens its stream when the output changes
- *   on-screen controls on (default) or off (NX_TOUCH_SHOW), their size (NX_TOUCH_SIZE) and opacity (NX_TOUCH_OPACITY),
+ *   on-screen controls on (default) or off (NX_TOUCH_SHOW), the left stick floating or fixed (NX_TOUCH_STICK),
+ *               their size (NX_TOUCH_SIZE) and opacity (NX_TOUCH_OPACITY),
  *               and where they are (NX_TOUCH_LAYOUT, written by ControlsEditor)
  *   controller   the on-screen button style (NX_TOUCH_STYLE: switch or xbox) and physical controller mapping style (NX_PAD_STYLE: switch, xbox or ps2);
  *               the touch buttons), the controllers Android sees, and the mapping screen (ControllerMapActivity, which
@@ -81,6 +82,7 @@ import java.util.Map;
 public class Launcher extends Activity implements InputManager.InputDeviceListener {
     static final String DATA = "Persona 3 Portable";
     static final int OPACITY_DEFAULT = 85;
+    static final int SIZE_MIN = 50, SIZE_MAX = 160, SIZE_DEFAULT = 100;
 
     static final class Option {
         final String key, es, en;
@@ -321,12 +323,12 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
                 new String[] {"Activados", "Desactivados"}, new String[] {"On", "Off"}, 0));
         options.add(new Option("NX_TOUCH_STICK", "Palanca izquierda", "Left stick", new String[] {"floating", "fixed"},
                 new String[] {"Flotante", "Fija"}, new String[] {"Floating", "Fixed"}, 0));
+        String[] sizes = listPercents(SIZE_MIN, SIZE_MAX);
         options.add(new Option("NX_TOUCH_SIZE", "Tamaño de los botones", "Button size",
-                new String[] {"80", "100", "125"}, new String[] {"Pequeño", "Normal", "Grande"},
-                new String[] {"Small", "Normal", "Large"}, 1));
-        String[] percents = listOpacityPercents();
+                sizes, sizes, sizes, SIZE_DEFAULT - SIZE_MIN));
+        String[] opacities = listPercents(0, 100);
         options.add(new Option("NX_TOUCH_OPACITY", "Opacidad de los botones", "Button opacity",
-                percents, percents, percents, OPACITY_DEFAULT));
+                opacities, opacities, opacities, OPACITY_DEFAULT));
         options.add(new Option("NX_TOUCH_STYLE", "Aspecto de los botones en pantalla", "On-screen button style", new String[] {"switch", "xbox"},
                 new String[] {"Nintendo Switch", "Xbox"}, new String[] {"Nintendo Switch", "Xbox"}, 0));
         options.add(new Option("NX_PAD_STYLE", "Disposición del mando físico", "Physical controller layout", new String[] {"switch", "xbox", "ps2"},
@@ -434,7 +436,7 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
             }
         });
 
-        // The options, a card per section; every choice is on screen at once (one tap, no cycling).
+        // The options, a card per section. Choices are all on screen at once, size and opacity are sliders.
         LinearLayout card = files;
         for (final Option o : options) {
             String[] section = sectionOf(o.key);
@@ -632,17 +634,19 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         return t("Interpreta los botones físicos con la disposición de Nintendo Switch.", "Interprets physical buttons using the Nintendo Switch layout.");
     }
 
-    // One option: its name, and its choices side by side (the chosen one filled).
+    // One option: its name, then its choices side by side (the chosen one filled) or a slider.
     LinearLayout optionBlock(final Option o) {
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);
         block.setPadding(0, dp(6), 0, dp(8));
         block.addView(Ui.label(this, t(o.es, o.en)));
-        if ("NX_TOUCH_OPACITY".equals(o.key)) {
-            o.slider = Ui.addPercentSlider(block, o.pick, new Ui.PercentListener() {
+        if ("NX_TOUCH_SIZE".equals(o.key) || "NX_TOUCH_OPACITY".equals(o.key)) {
+            final int min = Integer.parseInt(o.values[0]);
+            final int max = min + o.values.length - 1;
+            o.slider = Ui.addPercentSlider(block, min, max, min + o.pick, new Ui.PercentListener() {
                 @Override
                 public void onPercentChange(int percent, boolean dragging) {
-                    o.pick = percent;
+                    o.pick = percent - min;
                     if (!dragging) save();
                 }
             });
@@ -686,9 +690,9 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
         return block;
     }
 
-    static String[] listOpacityPercents() {
-        String[] percents = new String[101];
-        for (int k = 0; k < percents.length; k++) percents[k] = String.valueOf(k);
+    static String[] listPercents(int min, int max) {
+        String[] percents = new String[max - min + 1];
+        for (int k = 0; k < percents.length; k++) percents[k] = String.valueOf(min + k);
         return percents;
     }
 
@@ -783,7 +787,7 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
     void updateButtons(View unused) {
         for (Option o : options) {
             for (int k = 0; k < o.pills.size(); k++) Ui.setSelected(this, o.pills.get(k), k == o.pick);
-            if (o.slider != null) o.slider.setProgress(o.pick);
+            if (o.slider != null) o.slider.setProgress(o.slider.getMin() + o.pick);
         }
     }
 
