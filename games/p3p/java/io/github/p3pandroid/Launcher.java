@@ -316,6 +316,8 @@ public class Launcher extends Activity implements InputManager.InputDeviceListen
                 new String[] {"Baja latencia", "Normal (más estable)"}, new String[] {"Low latency", "Normal (more stable)"}, 0));
         options.add(new Option("NX_TOUCH_SHOW", "Controles táctiles", "On-screen controls", new String[] {"1", "0"},
                 new String[] {"Activados", "Desactivados"}, new String[] {"On", "Off"}, 0));
+        options.add(new Option("NX_TOUCH_STICK", "Palanca izquierda", "Left stick", new String[] {"floating", "fixed"},
+                new String[] {"Flotante", "Fija"}, new String[] {"Floating", "Fixed"}, 0));
         options.add(new Option("NX_TOUCH_SIZE", "Tamaño de los botones", "Button size",
                 new String[] {"80", "100", "125"}, new String[] {"Pequeño", "Normal", "Grande"},
                 new String[] {"Small", "Normal", "Large"}, 1));
